@@ -224,9 +224,7 @@ class _Parser:
             self.pos = at + 1
             try:
                 kind = self.ident().lower()
-                if kind == "comment":
-                    self.skip_block()
-                elif kind == "preamble":
+                if kind == "comment" or kind == "preamble":
                     self.skip_block()
                 elif kind == "string":
                     self.string_block()
