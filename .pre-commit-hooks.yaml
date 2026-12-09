@@ -1,0 +1,7 @@
+- id: bibcheck
+  name: bibcheck
+  description: Lint BibTeX files and LaTeX citations
+  entry: bibcheck
+  language: python
+  files: \.(bib|tex)$
+  pass_filenames: false
