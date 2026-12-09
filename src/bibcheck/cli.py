@@ -7,8 +7,9 @@ import glob
 import json
 import sys
 
-from . import __version__, config
-from .lint import lint_paths
+from . import __version__, config, crossref
+from .issues import sort_issues
+from .lint import filter_issues, lint_paths
 
 
 def _codes(value: str) -> list[str]:
@@ -36,6 +37,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--format", choices=["text", "json"], default="text")
     p.add_argument("--strict", action="store_true", help="exit 1 on warnings too")
+    p.add_argument(
+        "--online",
+        action="store_true",
+        help="verify DOIs against Crossref (O5xx rules; needs network)",
+    )
+    p.add_argument("--mailto", help="contact e-mail sent to Crossref (polite pool)")
+    p.add_argument("--no-cache", action="store_true", help="ignore the on-disk DOI cache")
     p.add_argument("--version", action="version", version=f"bibcheck {__version__}")
     return p
 
@@ -62,6 +70,12 @@ def main(argv: list[str] | None = None) -> int:
     except OSError as exc:
         print(f"bibcheck: {exc}", file=sys.stderr)
         return 2
+
+    if args.online:
+        lookup = crossref.default_lookup(args.mailto or cfg.get("mailto"), not args.no_cache)
+        online = filter_issues(crossref.check(result.bibs, lookup), select, ignore)
+        lookup.save()
+        result.issues = sort_issues(result.issues + online)
 
     if args.format == "json":
         json.dump(
