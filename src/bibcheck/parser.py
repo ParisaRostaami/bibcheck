@@ -256,5 +256,5 @@ def parse_bib(text: str, source: str = "<string>") -> Bibliography:
 
 
 def parse_file(path: str) -> Bibliography:
-    with open(path, encoding="utf-8-sig") as fh:
+    with open(path, encoding="utf-8-sig", newline="") as fh:
         return parse_bib(fh.read(), source=path)

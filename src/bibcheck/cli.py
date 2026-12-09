@@ -7,7 +7,7 @@ import glob
 import json
 import sys
 
-from . import __version__, config, crossref
+from . import __version__, config, crossref, fixer, parser
 from .issues import sort_issues
 from .lint import filter_issues, lint_paths
 
@@ -44,6 +44,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--mailto", help="contact e-mail sent to Crossref (polite pool)")
     p.add_argument("--no-cache", action="store_true", help="ignore the on-disk DOI cache")
+    p.add_argument(
+        "--fix",
+        action="store_true",
+        help="rewrite .bib files in place to fix F402 (DOI URLs) and F403 (page dashes)",
+    )
     p.add_argument("--version", action="version", version=f"bibcheck {__version__}")
     return p
 
@@ -66,6 +71,13 @@ def main(argv: list[str] | None = None) -> int:
     strict = args.strict or bool(cfg.get("strict", False))
 
     try:
+        if args.fix:
+            for path in bib_paths:
+                new_text, fixes = fixer.fix_text(parser.parse_file(path))
+                if fixes:
+                    with open(path, "w", encoding="utf-8", newline="") as fh:
+                        fh.write(new_text)
+                    print(f"fixed {len(fixes)} issue(s) in {path}")
         result = lint_paths(bib_paths, tex_paths, select, ignore)
     except OSError as exc:
         print(f"bibcheck: {exc}", file=sys.stderr)
