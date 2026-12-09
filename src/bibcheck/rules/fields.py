@@ -57,9 +57,7 @@ def check(bib: Bibliography) -> list[Issue]:
         if not e.key:
             issues.append(Issue("B104", Severity.ERROR, "entry has no citation key", **loc))
         if e.type not in REQUIRED:
-            issues.append(
-                Issue("B103", Severity.WARNING, f"unknown entry type @{e.type}", **loc)
-            )
+            issues.append(Issue("B103", Severity.WARNING, f"unknown entry type @{e.type}", **loc))
         for req in missing_fields(e):
             names = " or ".join(f"'{a}'" for a in req.split("|"))
             issues.append(
